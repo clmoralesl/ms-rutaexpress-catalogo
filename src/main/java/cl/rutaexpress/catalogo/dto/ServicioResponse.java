@@ -16,7 +16,9 @@ public record ServicioResponse(
         Integer capacidadDisponible,
         Boolean activo,
         LocalDateTime fechaCreacion,
-        LocalDateTime fechaActualizacion
+        LocalDateTime fechaActualizacion,
+        Integer plazoMinDias,
+        Integer plazoMaxDias
 ) {
     public static ServicioResponse fromEntity(ServicioCatalogo entidad) {
         return new ServicioResponse(
@@ -31,7 +33,9 @@ public record ServicioResponse(
                 entidad.getCapacidadDisponible(),
                 entidad.getActivo(),
                 entidad.getFechaCreacion(),
-                entidad.getFechaActualizacion()
+                entidad.getFechaActualizacion(),
+                entidad.getPlazoMinDias(),
+                entidad.getPlazoMaxDias()
         );
     }
 }
