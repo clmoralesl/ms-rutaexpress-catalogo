@@ -16,6 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -178,5 +179,46 @@ class ServicioCatalogoControllerTest {
                         .header("X-Servicio-Interno", SECRETO_TEST))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void devolverCapacidadSumaUno() throws Exception {
+        mockMvc.perform(patch("/api/catalogo/servicios/" + servicioAgotado.getId() + "/devolver-capacidad")
+                        .header("X-Servicio-Interno", SECRETO_TEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.capacidadDisponible").value(1));
+        assertEquals(1, repository.findById(servicioAgotado.getId()).orElseThrow().getCapacidadDisponible());
+    }
+
+    @Test
+    void devolverCapacidadRespetaElTope() throws Exception {
+        mockMvc.perform(patch("/api/catalogo/servicios/" + servicioExpress.getId() + "/devolver-capacidad")
+                        .header("X-Servicio-Interno", SECRETO_TEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.capacidadDisponible").value(50));
+    }
+
+    @Test
+    void devolverCapacidadInactivoResponde409() throws Exception {
+        servicioAgotado.setActivo(false);
+        repository.save(servicioAgotado);
+        mockMvc.perform(patch("/api/catalogo/servicios/" + servicioAgotado.getId() + "/devolver-capacidad")
+                        .header("X-Servicio-Interno", SECRETO_TEST))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje", containsString("inactivo")));
+        assertEquals(0, repository.findById(servicioAgotado.getId()).orElseThrow().getCapacidadDisponible());
+    }
+
+    @Test
+    void devolverCapacidadInexistente404() throws Exception {
+        mockMvc.perform(patch("/api/catalogo/servicios/999999/devolver-capacidad")
+                        .header("X-Servicio-Interno", SECRETO_TEST))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void devolverCapacidadSinCabeceraResponde401() throws Exception {
+        mockMvc.perform(patch("/api/catalogo/servicios/" + servicioAgotado.getId() + "/devolver-capacidad"))
+                .andExpect(status().isUnauthorized());
     }
 }
