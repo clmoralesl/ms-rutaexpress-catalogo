@@ -125,4 +125,18 @@ public class ServicioCatalogoService {
         ServicioCatalogo guardado = repository.save(entidad);
         return ServicioResponse.fromEntity(guardado);
     }
+
+    @Transactional
+    public ServicioResponse devolverCapacidad(Long id) {
+        int filas = repository.incrementarCapacidadAtomica(id);
+        if (filas == 0) {
+            ServicioCatalogo servicio = repository.findById(id)
+                    .orElseThrow(() -> new ServicioNoEncontradoException("Servicio con ID " + id + " no encontrado"));
+            if (!servicio.getActivo()) {
+                throw new CapacidadAgotadaException("El servicio '" + servicio.getNombre() + "' se encuentra inactivo; el cupo no se devolvio");
+            }
+        }
+        return repository.findById(id).map(ServicioResponse::fromEntity)
+                .orElseThrow(() -> new ServicioNoEncontradoException("Servicio con ID " + id + " no encontrado"));
+    }
 }

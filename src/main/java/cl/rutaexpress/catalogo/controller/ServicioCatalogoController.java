@@ -57,4 +57,9 @@ public class ServicioCatalogoController {
     public ResponseEntity<ServicioResponse> restablecerCapacidad(@PathVariable Long id) {
         return ResponseEntity.ok(service.restablecerCapacidad(id));
     }
+
+    @PatchMapping("/{id}/devolver-capacidad")
+    public ResponseEntity<ServicioResponse> devolverCapacidad(@PathVariable Long id) {
+        return ResponseEntity.ok(service.devolverCapacidad(id));
+    }
 }
